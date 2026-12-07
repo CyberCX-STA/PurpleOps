@@ -12,7 +12,7 @@ click==8.1.6
 cryptography==41.0.6
 dnspython==2.4.0
 docxcompose==1.4.0
-docxtpl==0.16.7
+docform==1.1.0
 email-validator==2.0.0.post2
 et-xmlfile==1.1.0
 exceptiongroup==1.1.2
