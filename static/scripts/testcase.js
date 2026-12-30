@@ -164,9 +164,15 @@ $('input[name="logged"]').on('change', function() {
 // AJAX submit and pop toast on save success
 $("#ttpform").submit(function(e){
 	e.preventDefault();
+	// The server stores UTC, so convert the local times before sending
+	const data = new FormData(e.target)
+	for (const field of ["starttime", "endtime"]) {
+		if (data.has(field)) data.set(field, localToUtc(data.get(field)))
+	}
+	data.set("timezone", "0")
 	fetch(e.target.action, {
 		method: 'POST',
-		body: new FormData(e.target)
+		body: data
 	}).then(response => {
 		if (response.status == 200) {
 			displayNewEvidence(new FormData(e.target))
@@ -179,20 +185,8 @@ $("#ttpform").submit(function(e){
 
 // Convert UTC DB time to local time
 $( document ).ready(function() {
-	offset = new Date().getTimezoneOffset()
-    $("#timezone").val(offset)
-
-	if ($("#time-start").val()) {
-		startTime = new Date($("#time-start").val());
-		startTime.setMinutes(startTime.getMinutes() - offset * 2);
-		$("#time-start").val(startTime.toISOString().slice(0,16))
-	}
-
-	if ($("#time-end").val()) {
-		endTime = new Date($("#time-end").val());
-		endTime.setMinutes(endTime.getMinutes() - offset * 2);
-		$("#time-end").val(endTime.toISOString().slice(0,16))
-	}
+	$("#time-start").val(utcToLocal($("#time-start").val()))
+	$("#time-end").val(utcToLocal($("#time-end").val()))
 });
 
 // Alter timestamps, button labels and state when hitting run button
